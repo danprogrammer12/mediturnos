@@ -1,0 +1,17 @@
+{
+  "name": "mediturnos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma académica MediTurnos (API Express + frontend estático) para Vercel",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node backend/test-api.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.1"
+  }
+}

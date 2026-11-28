@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediTurnos — Plataforma de Consulta Médica (API REST)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="stylesheet" href="./css/estilos.css" />
+</head>
+<body>
+  <!-- ENCABEZADO Y NAVEGACIÓN SUPERIOR -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="./assets/logo.svg" alt="Logo MediTurnos" class="brand-logo" />
+        <div>
+          <span class="brand-title">MediTurnos</span>
+          <span class="brand-subtitle">Sistema Académico de Consulta Médica • API REST</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-btn active" data-section="dashboard">Dashboard</button>
+        <button type="button" class="nav-btn" data-section="especialidades">Especialidades</button>
+        <button type="button" class="nav-btn" data-section="medicos">Profesionales</button>
+        <button type="button" class="nav-btn" data-section="disponibilidad">Disponibilidad</button>
+        <button type="button" class="nav-btn" data-section="citas">Citas</button>
+        <button type="button" class="nav-btn" data-section="consultas">Consultas</button>
+      </nav>
+
+      <div class="api-status-box">
+        <span id="health-indicator" class="status-dot status-loading" title="Verificando estado del servidor"></span>
+        <span id="health-text" class="status-label">Conectando API...</span>
+        <button type="button" id="btn-refresh-all" class="btn btn-outline btn-sm" title="Recargar datos desde el backend">
+          Sincronizar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE TRAZABILIDAD DE CONSULTA HTTP -->
+  <div class="api-trace-bar">
+    <div class="container api-trace-inner">
+      <div class="trace-info">
+        <span class="badge-http">GET</span>
+        <code id="last-endpoint-url">http://localhost:3000/api/health</code>
+        <span id="last-endpoint-status" class="trace-status">200 OK</span>
+      </div>
+      <div class="trace-actions">
+        <span class="demo-disclaimer">Datos 100% ficticios con fines demostrativos universitarios</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="container main-layout">
+    <!-- COLUMNA PRINCIPAL DE SECCIONES -->
+    <div class="content-area">
+      <!-- ALERTA DE ESTADO / ERROR GLOBAL -->
+      <div id="global-alert" class="alert-banner hidden" role="alert"></div>
+
+      <!-- =================================================================
+           SECCIÓN 1: DASHBOARD
+           ================================================================= -->
+      <section id="sec-dashboard" class="view-section active">
+        <div class="section-header">
+          <div>
+            <h1>Panel General de Consulta</h1>
+            <p class="section-desc">Indicadores calculados en tiempo real a partir de los endpoints de la API REST de MediTurnos.</p>
+          </div>
+        </div>
+
+        <!-- Indicadores KPI -->
+        <div id="dashboard-kpis" class="kpi-grid">
+          <div class="kpi-card skeleton-card">Cargando indicadores...</div>
+        </div>
+
+        <!-- Próximas citas y Resumen de Especialidades -->
+        <div class="dashboard-split">
+          <div class="card-panel">
+            <div class="panel-header">
+              <h2>Próximas Citas Programadas</h2>
+              <button type="button" class="btn btn-link" data-goto="citas">Ver todas las citas →</button>
+            </div>
+            <div id="dashboard-proximas-citas" class="table-responsive">
+              <div class="loading-state">Consultando citas en <code>/api/citas</code>...</div>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="panel-header">
+              <h2>Distribución por Especialidad</h2>
+              <button type="button" class="btn btn-link" data-goto="especialidades">Explorar →</button>
+            </div>
+            <div id="dashboard-especialidades-resumen" class="summary-list">
+              <div class="loading-state">Consultando <code>/api/especialidades</code>...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECCIÓN 2: ESPECIALIDADES
+           ================================================================= -->
+      <section id="sec-especialidades" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Especialidades Médicas</h1>
+            <p class="section-desc">Unidades médicas disponibles en la institución. Seleccione una especialidad para consultar sus profesionales o inspeccionar su detalle por ID.</p>
+          </div>
+        </div>
+
+        <div id="especialidades-grid" class="cards-grid">
+          <div class="loading-state">Consultando <code>GET /api/especialidades</code>...</div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECCIÓN 3: PROFESIONALES DE LA SALUD
+           ================================================================= -->
+      <section id="sec-medicos" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Directorio de Profesionales</h1>
+            <p class="section-desc">Consulta de médicos utilizando filtros dinámicos hacia <code>GET /api/medicos</code>.</p>
+          </div>
+        </div>
+
+        <!-- Barra de búsqueda y filtros -->
+        <form id="form-filtros-medicos" class="filter-bar">
+          <div class="filter-group">
+            <label for="filtro-medico-nombre">Buscar por nombre</label>
+            <input
+              type="text"
+              id="filtro-medico-nombre"
+              placeholder="Ej: Andrés, Laura, Duarte..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label for="filtro-medico-especialidad">Especialidad</label>
+            <select id="filtro-medico-especialidad">
+              <option value="">Todas las especialidades</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filtro-medico-disponible">Estado de disponibilidad</label>
+            <select id="filtro-medico-disponible">
+              <option value="">Todos los estados</option>
+              <option value="true">Disponibles (true)</option>
+              <option value="false">No disponibles (false)</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Consultar API</button>
+            <button type="button" id="btn-limpiar-medicos" class="btn btn-secondary">Limpiar</button>
+          </div>
+        </form>
+
+        <div id="medicos-resultados-info" class="results-meta"></div>
+
+        <div id="medicos-grid" class="cards-grid">
+          <div class="loading-state">Consultando <code>GET /api/medicos</code>...</div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECCIÓN 4: DISPONIBILIDAD DE HORARIOS
+           ================================================================= -->
+      <section id="sec-disponibilidad" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Consulta de Disponibilidad de Horarios</h1>
+            <p class="section-desc">Verifique bloques horarios disponibles por profesional, especialidad y fecha mediante <code>GET /api/disponibilidad</code>.</p>
+          </div>
+        </div>
+
+        <form id="form-filtros-disponibilidad" class="filter-bar">
+          <div class="filter-group">
+            <label for="filtro-disp-medico">Profesional de salud</label>
+            <select id="filtro-disp-medico">
+              <option value="">Todos los profesionales</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filtro-disp-especialidad">Especialidad</label>
+            <select id="filtro-disp-especialidad">
+              <option value="">Todas las especialidades</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filtro-disp-fecha">Fecha de agenda</label>
+            <input type="date" id="filtro-disp-fecha" min="2026-11-01" max="2026-12-31" />
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Consultar horarios</button>
+            <button type="button" id="btn-limpiar-disponibilidad" class="btn btn-secondary">Ver todos</button>
+          </div>
+        </form>
+
+        <!-- Atajos de fechas demostrativas con registros -->
+        <div class="quick-chips">
+          <span class="chips-label">Fechas de demostración sugeridas:</span>
+          <button type="button" class="chip-btn" data-disp-fecha="2026-11-20">20 Nov 2026</button>
+          <button type="button" class="chip-btn" data-disp-fecha="2026-11-21">21 Nov 2026</button>
+          <button type="button" class="chip-btn" data-disp-fecha="2026-11-22">22 Nov 2026</button>
+          <button type="button" class="chip-btn" data-disp-ejemplo="medico2">Ejemplo Guía: Médico #2 + 2026-11-20</button>
+        </div>
+
+        <div id="disponibilidad-resultados-info" class="results-meta"></div>
+
+        <div id="disponibilidad-contenedor" class="slots-grid">
+          <div class="loading-state">Consultando <code>GET /api/disponibilidad</code>...</div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECCIÓN 5: CITAS PROGRAMADAS
+           ================================================================= -->
+      <section id="sec-citas" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Registro de Citas Programadas</h1>
+            <p class="section-desc">Consulta y filtrado de turnos médicos mediante <code>GET /api/citas</code>.</p>
+          </div>
+        </div>
+
+        <form id="form-filtros-citas" class="filter-bar">
+          <div class="filter-group">
+            <label for="filtro-cita-estado">Estado de la cita</label>
+            <select id="filtro-cita-estado">
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="confirmada">Confirmada</option>
+              <option value="completada">Completada</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filtro-cita-medico">Profesional asignado</label>
+            <select id="filtro-cita-medico">
+              <option value="">Todos los profesionales</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filtro-cita-fecha">Fecha programada</label>
+            <input type="date" id="filtro-cita-fecha" />
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filtrar citas</button>
+            <button type="button" id="btn-limpiar-citas" class="btn btn-secondary">Limpiar</button>
+          </div>
+        </form>
+
+        <div class="quick-chips">
+          <span class="chips-label">Consultas rápidas de prueba:</span>
+          <button type="button" class="chip-btn" data-cita-estado="pendiente">Estado: Pendiente</button>
+          <button type="button" class="chip-btn" data-cita-medico="3">Médico ID #3 (Dr. Villalba)</button>
+          <button type="button" class="chip-btn" data-cita-fecha="2026-11-20">Fecha: 2026-11-20</button>
+        </div>
+
+        <div id="citas-resultados-info" class="results-meta"></div>
+
+        <div class="card-panel">
+          <div id="citas-tabla-contenedor" class="table-responsive">
+            <div class="loading-state">Consultando <code>GET /api/citas</code>...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECCIÓN 6: CONSULTAS MÉDICAS DE DEMOSTRACIÓN
+           ================================================================= -->
+      <section id="sec-consultas" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Registros de Consultas Realizadas (Demostración)</h1>
+            <p class="section-desc">Registros académicos simulados sin diagnósticos sensibles. Seleccione cualquier registro para consultar <code>GET /api/consultas/:id</code>.</p>
+          </div>
+        </div>
+
+        <form id="form-filtros-consultas" class="filter-bar">
+          <div class="filter-group">
+            <label for="filtro-consulta-medico">Profesional</label>
+            <select id="filtro-consulta-medico">
+              <option value="">Todos los profesionales</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filtro-consulta-paciente">ID Paciente Demo</label>
+            <select id="filtro-consulta-paciente">
+              <option value="">Todos los pacientes demo</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filtro-consulta-fecha">Fecha de atención</label>
+            <input type="date" id="filtro-consulta-fecha" />
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filtrar registros</button>
+            <button type="button" id="btn-limpiar-consultas" class="btn btn-secondary">Limpiar</button>
+          </div>
+        </form>
+
+        <div id="consultas-resultados-info" class="results-meta"></div>
+
+        <div class="card-panel">
+          <div id="consultas-tabla-contenedor" class="table-responsive">
+            <div class="loading-state">Consultando <code>GET /api/consultas</code>...</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL LATERAL DE DETALLE E INSPECCIÓN DE API -->
+    <aside id="detail-panel" class="detail-aside">
+      <div class="detail-card">
+        <div class="detail-header">
+          <div>
+            <span class="detail-badge" id="detail-badge-type">INSPECTOR DE DETALLE</span>
+            <h2 id="detail-title">Panel de Consulta Individual</h2>
+          </div>
+          <button type="button" id="btn-close-detail" class="btn-icon" title="Limpiar selección" aria-label="Limpiar selección">✕</button>
+        </div>
+
+        <div id="detail-body" class="detail-body">
+          <div class="empty-detail">
+            <p>Seleccione una <strong>Especialidad</strong>, un <strong>Profesional</strong>, una <strong>Cita</strong> o una <strong>Consulta</strong> para realizar una petición individual por ID a la API REST.</p>
+            <div class="test-error-box">
+              <p class="test-box-title">Pruebas académicas de control de errores HTTP:</p>
+              <div class="test-buttons">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-test-404">
+                  Probar 404 (ID inexistente)
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-test-400">
+                  Probar 400 (Parámetro inválido)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visor del JSON crudo devuelto por la API -->
+        <div class="json-inspector">
+          <div class="json-inspector-header">
+            <span>Respuesta JSON recibida del Backend</span>
+            <code id="detail-endpoint-tag">/api/...</code>
+          </div>
+          <pre id="detail-json-viewer" class="json-pre">// Seleccione un elemento para inspeccionar el payload JSON de respuesta</pre>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- PIE DE PÁGINA ACADÉMICO -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>MediTurnos API REST</strong> — Actividad Formativa No. 1 • Diseño de una API REST de Consulta (Node.js + Express + Fetch API)</p>
+      <p>Todos los registros médicos, profesionales y pacientes son simulados con fines estrictamente académicos.</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS DEL FRONTEND (Módulos separados) -->
+  <script src="./js/api.js"></script>
+  <script src="./js/componentes.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

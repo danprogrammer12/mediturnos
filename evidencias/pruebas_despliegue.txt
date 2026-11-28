@@ -1,0 +1,350 @@
+Pruebas de despliegue MediTurnos
+Fecha: 2026-11-28 05:35:06 -0500
+URL: https://mediturnos-six.vercel.app
+Node: v26.12.1
+
+===== Pruebas locales =====
+$ npm install
+
+up to date, audited 71 packages in 2s
+
+19 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+[codigo de salida: 0]
+
+===== Pruebas locales =====
+$ npm test (LOCAL)
+
+> mediturnos@1.0.0 test
+> node backend/test-api.js
+
+
+Modo: LOCAL
+
+Iniciando batería completa de pruebas en http://localhost:64728/api...
+
+[OK] #1 (200) Consultar todas las especialidades -> GET /api/especialidades
+[OK] #2 (404) Consultar una especialidad inexistente (404) -> GET /api/especialidades/999
+[OK] #3 (200) Consultar todos los médicos -> GET /api/medicos
+[OK] #4 (200) Filtrar médicos por especialidad (cardiologia) -> GET /api/medicos?especialidad=cardiologia
+[OK] #5 (200) Buscar médicos por nombre (andres) -> GET /api/medicos?nombre=andres
+[OK] #6 (200) Consultar detalle de un médico (ID 1) -> GET /api/medicos/1
+[OK] #7 (200) Consultar todas las citas -> GET /api/citas
+[OK] #8 (200) Filtrar citas por estado (pendiente) -> GET /api/citas?estado=pendiente
+[OK] #9 (200) Filtrar citas por fecha (2026-11-20) -> GET /api/citas?fecha=2026-11-20
+[OK] #10 (200) Consultar disponibilidad filtrada (medicoId=2&fecha=2026-11-20) -> GET /api/disponibilidad?medicoId=2&fecha=2026-11-20
+[OK] #11 (200) Consultar consultas médicas -> GET /api/consultas
+[OK] #12 (404) Consultar un registro de consulta inexistente (404) -> GET /api/consultas/999
+[OK] #13 (200) Comprobar endpoint de salud (/api/health) -> GET /api/health
+[OK] #14 (200) Filtrar médicos por disponibilidad (disponible=true) -> GET /api/medicos?disponible=true
+[OK] #15 (200) Filtrar citas por profesional (medicoId=3) -> GET /api/citas?medicoId=3
+[OK] #16 (200) Consultar detalle de una cita existente (ID 1) -> GET /api/citas/1
+[OK] #17 (200) Filtrar consultas por paciente demo (pacienteId=101) -> GET /api/consultas?pacienteId=101
+[OK] #18 (200) Consultar detalle de una consulta médica (ID 1) -> GET /api/consultas/1
+[OK] #19 (400) Validar parámetro inválido (400 Bad Request en formato de fecha) -> GET /api/citas?fecha=20-11-2026
+[OK] #20 (400) Validar fecha inexistente en calendario (400 Bad Request en 2026-13-45) -> GET /api/citas?fecha=2026-13-45
+
+Resumen: 20/20 pruebas superadas exitosamente.
+
+
+[codigo de salida: 0]
+
+===== Estado del servidor =====
+$ curl -s https://mediturnos-six.vercel.app/api/health
+{"success":true,"message":"Servidor MediTurnos API operativo correctamente","data":{"servicio":"MediTurnos API REST","version":"1.0.0","estado":"ONLINE","fuenteDatos":"Archivos JSON locales (Simulación académica)","timestamp":"2026-11-28T10:35:11.513Z","uptimeSegundos":13}}
+[HTTP 200] [application/json; charset=utf-8]
+
+===== Pruebas remotas =====
+$ API_URL=https://mediturnos-six.vercel.app/api npm test
+
+> mediturnos@1.0.0 test
+> node backend/test-api.js
+
+
+Modo: REMOTO (https://mediturnos-six.vercel.app/api)
+
+Iniciando batería completa de pruebas en https://mediturnos-six.vercel.app/api...
+
+[OK] #1 (200) Consultar todas las especialidades -> GET /api/especialidades
+[OK] #2 (404) Consultar una especialidad inexistente (404) -> GET /api/especialidades/999
+[OK] #3 (200) Consultar todos los médicos -> GET /api/medicos
+[OK] #4 (200) Filtrar médicos por especialidad (cardiologia) -> GET /api/medicos?especialidad=cardiologia
+[OK] #5 (200) Buscar médicos por nombre (andres) -> GET /api/medicos?nombre=andres
+[OK] #6 (200) Consultar detalle de un médico (ID 1) -> GET /api/medicos/1
+[OK] #7 (200) Consultar todas las citas -> GET /api/citas
+[OK] #8 (200) Filtrar citas por estado (pendiente) -> GET /api/citas?estado=pendiente
+[OK] #9 (200) Filtrar citas por fecha (2026-11-20) -> GET /api/citas?fecha=2026-11-20
+[OK] #10 (200) Consultar disponibilidad filtrada (medicoId=2&fecha=2026-11-20) -> GET /api/disponibilidad?medicoId=2&fecha=2026-11-20
+[OK] #11 (200) Consultar consultas médicas -> GET /api/consultas
+[OK] #12 (404) Consultar un registro de consulta inexistente (404) -> GET /api/consultas/999
+[OK] #13 (200) Comprobar endpoint de salud (/api/health) -> GET /api/health
+[OK] #14 (200) Filtrar médicos por disponibilidad (disponible=true) -> GET /api/medicos?disponible=true
+[OK] #15 (200) Filtrar citas por profesional (medicoId=3) -> GET /api/citas?medicoId=3
+[OK] #16 (200) Consultar detalle de una cita existente (ID 1) -> GET /api/citas/1
+[OK] #17 (200) Filtrar consultas por paciente demo (pacienteId=101) -> GET /api/consultas?pacienteId=101
+[OK] #18 (200) Consultar detalle de una consulta médica (ID 1) -> GET /api/consultas/1
+[OK] #19 (400) Validar parámetro inválido (400 Bad Request en formato de fecha) -> GET /api/citas?fecha=20-11-2026
+[OK] #20 (400) Validar fecha inexistente en calendario (400 Bad Request en 2026-13-45) -> GET /api/citas?fecha=2026-13-45
+
+Resumen: 20/20 pruebas superadas exitosamente.
+
+
+[codigo de salida: 0]
+
+===== Colección Postman (Newman) =====
+$ npx newman run postman/MediTurnos_API.postman_collection.json --env-var baseUrl=https://mediturnos-six.vercel.app/api
+newman
+
+MediTurnos API REST - Colección Académica
+
+→ 1. Consultar todas las especialidades (200 OK)
+  GET https://mediturnos-six.vercel.app/api/especialidades [200 OK, 2.29kB, 323ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data es una lista con al menos 6 elementos
+  √  cada especialidad tiene nombre y cantidadMedicos
+
+→ 2. Consultar una especialidad inexistente (404 Not Found)
+  GET https://mediturnos-six.vercel.app/api/especialidades/999 [404 Not Found, 548B, 110ms]
+  √  estado HTTP 404
+  √  respuesta en formato JSON
+  √  success es false y trae mensaje
+  √  código de error NOT_FOUND
+  √  no incluye data
+
+→ 3. Consultar todos los médicos (200 OK)
+  GET https://mediturnos-six.vercel.app/api/medicos [200 OK, 15.57kB, 113ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data es una lista con al menos 10 elementos
+  √  cada médico incluye especialidadDetalle
+
+→ 4. Filtrar médicos por especialidad (cardiologia)
+  GET https://mediturnos-six.vercel.app/api/medicos?especialidad=cardiologia [200 OK, 3.53kB, 112ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  devuelve exactamente 2 elementos
+  √  todos son de cardiología
+
+→ 5. Buscar médicos por nombre (andres)
+  GET https://mediturnos-six.vercel.app/api/medicos?nombre=andres [200 OK, 4.77kB, 105ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data es una lista con al menos 2 elementos
+  √  todos los nombres contienen Andrés
+
+→ 6. Consultar detalle de un médico (ID 1)
+  GET https://mediturnos-six.vercel.app/api/medicos/1 [200 OK, 2.74kB, 118ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data.id es 1
+  √  incluye especialidadDetalle y horarios
+
+→ 7. Consultar todas las citas (200 OK)
+  GET https://mediturnos-six.vercel.app/api/citas [200 OK, 7.19kB, 124ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data es una lista con al menos 15 elementos
+  √  cada cita tiene medicoNombre y especialidadNombre
+
+→ 8. Filtrar citas por estado (pendiente)
+  GET https://mediturnos-six.vercel.app/api/citas?estado=pendiente [200 OK, 3.89kB, 121ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data es una lista no vacía
+  √  todas están pendientes
+
+→ 9. Filtrar citas por fecha (2026-11-20)
+  GET https://mediturnos-six.vercel.app/api/citas?fecha=2026-11-20 [200 OK, 3.04kB, 113ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data es una lista no vacía
+  √  todas son del 2026-11-20
+
+→ 10. Consultar disponibilidad por médico y fecha
+  GET https://mediturnos-six.vercel.app/api/disponibilidad?medicoId=2&fecha=2026-11-20 [200 OK, 1.56kB, 115ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  devuelve exactamente 3 elementos
+  √  médico 2, fecha pedida y disponibles
+
+→ 11. Consultar consultas médicas (200 OK)
+  GET https://mediturnos-six.vercel.app/api/consultas [200 OK, 8.35kB, 121ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data es una lista con al menos 10 elementos
+  √  cada consulta tiene medicoNombre
+
+→ 12. Consultar un registro de consulta inexistente (404 Not Found)
+  GET https://mediturnos-six.vercel.app/api/consultas/999 [404 Not Found, 557B, 130ms]
+  √  estado HTTP 404
+  √  respuesta en formato JSON
+  √  success es false y trae mensaje
+  √  código de error NOT_FOUND
+  √  no incluye data
+
+→ 13. Comprobar endpoint de salud (/api/health)
+  GET https://mediturnos-six.vercel.app/api/health [200 OK, 727B, 111ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data.estado es ONLINE
+  √  data.servicio es MediTurnos API REST
+
+→ 14. Filtrar médicos por disponibilidad (disponible=true)
+  GET https://mediturnos-six.vercel.app/api/medicos?disponible=true [200 OK, 12.51kB, 117ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data es una lista no vacía
+  √  todos están disponibles
+
+→ 15. Filtrar citas por profesional (medicoId=3)
+  GET https://mediturnos-six.vercel.app/api/citas?medicoId=3 [200 OK, 1.35kB, 108ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  devuelve exactamente 2 elementos
+  √  todas son del médico 3
+
+→ 16. Consultar detalle de una cita (ID 1)
+  GET https://mediturnos-six.vercel.app/api/citas/1 [200 OK, 941B, 107ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data.id es 1
+  √  data.codigo es CIT-2026-001
+
+→ 17. Filtrar consultas por paciente demo (pacienteId=101)
+  GET https://mediturnos-six.vercel.app/api/consultas?pacienteId=101 [200 OK, 1.87kB, 140ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  devuelve exactamente 2 elementos
+  √  todas son del paciente 101
+
+→ 18. Consultar detalle de una consulta médica (ID 1)
+  GET https://mediturnos-six.vercel.app/api/consultas/1 [200 OK, 1.2kB, 116ms]
+  √  estado HTTP 200
+  √  respuesta en formato JSON
+  √  success es true y trae mensaje
+  √  data.id es 1
+  √  data.codigo es CON-2026-101
+
+→ 19. Validación de parámetro inválido (400 Bad Request)
+  GET https://mediturnos-six.vercel.app/api/citas?fecha=20-11-2026 [400 Bad Request, 610B, 133ms]
+  √  estado HTTP 400
+  √  respuesta en formato JSON
+  √  success es false y trae mensaje
+  √  código de error BAD_REQUEST
+  √  el mensaje indica el formato esperado
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 19 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 19 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                  0 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                 95 │                  0 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 4s                                            │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 64.3kB (approx)                              │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 128ms [min: 105ms, max: 323ms, s.d.: 46ms] │
+└───────────────────────────────────────────────────────────────────┘
+
+[codigo de salida: 0]
+
+===== Archivos del frontend =====
+$ curl -s https://mediturnos-six.vercel.app/
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+(cuerpo recortado)
+[HTTP 200] [text/html; charset=utf-8]
+
+===== Archivos del frontend =====
+$ curl -s https://mediturnos-six.vercel.app/js/api.js
+/**
+ * MEDITURNOS — CLIENTE HTTP (api.js)
+ * Centraliza todas las solicitudes HTTP mediante Fetch API hacia el backend Express.
+ */
+
+(cuerpo recortado)
+[HTTP 200] [application/javascript; charset=utf-8]
+
+===== Archivos del frontend =====
+$ curl -s https://mediturnos-six.vercel.app/css/estilos.css
+/* ==========================================================================
+   MEDITURNOS — ESTILOS INSTITUCIONALES Y RESPONSIVE
+   Paleta:
+   - Verde azulado principal: #0d9488 / #0f766e
+   - Fondos blancos: #ffffff
+(cuerpo recortado)
+[HTTP 200] [text/css; charset=utf-8]
+
+===== Manejo de errores =====
+$ curl -s https://mediturnos-six.vercel.app/api/especialidades/999
+{"success":false,"message":"No se encontró la especialidad con ID 999","error":"NOT_FOUND"}
+[HTTP 404] [application/json; charset=utf-8]
+
+===== Manejo de errores =====
+$ curl -s https://mediturnos-six.vercel.app/api/citas?fecha=20-11-2026
+{"success":false,"message":"El formato de fecha '20-11-2026' es inválido. Utilice el formato YYYY-MM-DD (ejemplo: 2026-11-20).","error":"BAD_REQUEST"}
+[HTTP 400] [application/json; charset=utf-8]
+
+===== Manejo de errores =====
+$ curl -s https://mediturnos-six.vercel.app/api/medicos/abc
+{"success":false,"message":"El identificador de médico ('abc') no es válido. Debe ser un número entero positivo.","error":"BAD_REQUEST"}
+[HTTP 400] [application/json; charset=utf-8]
+
+===== Manejo de errores =====
+$ curl -s https://mediturnos-six.vercel.app/api/noexiste
+{"success":false,"message":"No se encontró la ruta solicitada: GET /api/noexiste","error":"NOT_FOUND"}
+[HTTP 404] [application/json; charset=utf-8]
+
+===== Newman con el entorno de Vercel =====
+$ newman con el archivo de entorno de Vercel
+  √  código de error BAD_REQUEST
+  √  el mensaje indica el formato esperado
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 19 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 19 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                  0 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                 95 │                  0 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 4.1s                                          │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 64.3kB (approx)                              │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 137ms [min: 107ms, max: 340ms, s.d.: 53ms] │
+└───────────────────────────────────────────────────────────────────┘

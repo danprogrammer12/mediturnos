@@ -1,0 +1,24 @@
+{
+  "name": "mediturnos-backend",
+  "version": "1.0.0",
+  "description": "API REST de consulta para la plataforma médica académica MediTurnos",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test:api": "node test-api.js"
+  },
+  "keywords": [
+    "mediturnos",
+    "api-rest",
+    "express",
+    "nodejs",
+    "academico"
+  ],
+  "author": "Proyecto Académico MediTurnos",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.1"
+  }
+}

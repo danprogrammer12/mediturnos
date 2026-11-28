@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "codigo": "ESP-01",
+    "slug": "cardiologia",
+    "nombre": "Cardiología",
+    "descripcion": "Valoración preventiva del sistema cardiovascular, control de presión arterial y chequeos de riesgo coronario.",
+    "icono": "heart-pulse",
+    "ubicacion": "Torre A - Piso 3"
+  },
+  {
+    "id": 2,
+    "codigo": "ESP-02",
+    "slug": "pediatria",
+    "nombre": "Pediatría",
+    "descripcion": "Atención integral del crecimiento y desarrollo infantil, controles preventivos y orientación familiar.",
+    "icono": "baby",
+    "ubicacion": "Torre B - Piso 1"
+  },
+  {
+    "id": 3,
+    "codigo": "ESP-03",
+    "slug": "dermatologia",
+    "nombre": "Dermatología",
+    "descripcion": "Cuidado preventivo de la piel, valoraciones dermatológicas generales y educación en fotoprotección.",
+    "icono": "sparkles",
+    "ubicacion": "Torre A - Piso 2"
+  },
+  {
+    "id": 4,
+    "codigo": "ESP-04",
+    "slug": "neurologia",
+    "nombre": "Neurología",
+    "descripcion": "Evaluación funcional del sistema nervioso, higiene del sueño y seguimiento preventivo neurológico.",
+    "icono": "brain",
+    "ubicacion": "Torre C - Piso 4"
+  },
+  {
+    "id": 5,
+    "codigo": "ESP-05",
+    "slug": "ortopedia",
+    "nombre": "Ortopedia y Traumatología",
+    "descripcion": "Valoración osteomuscular, ergonomía postural, rehabilitación articular y medicina deportiva preventiva.",
+    "icono": "bone",
+    "ubicacion": "Torre B - Piso 2"
+  },
+  {
+    "id": 6,
+    "codigo": "ESP-06",
+    "slug": "medicina-general",
+    "nombre": "Medicina General",
+    "descripcion": "Atención primaria, chequeos ejecutivos periódicos, promoción de la salud y prevención temprana.",
+    "icono": "stethoscope",
+    "ubicacion": "Torre A - Piso 1"
+  }
+]

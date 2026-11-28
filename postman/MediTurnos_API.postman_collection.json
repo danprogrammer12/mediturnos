@@ -1,0 +1,669 @@
+{
+  "info": {
+    "_postman_id": "a19f4042-e7b5-4af8-b6f2-1e8632dc5172",
+    "name": "MediTurnos API REST - Colección Académica",
+    "description": "Colección de pruebas verificables para los 13 escenarios obligatorios y filtros complementarios de MediTurnos API REST (Formativa No. 1).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Consultar todas las especialidades (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/especialidades",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "especialidades"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data es una lista con al menos 6 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.data.length).to.be.at.least(6); });",
+              "pm.test(\"cada especialidad tiene nombre y cantidadMedicos\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return typeof x.nombre === 'string' && typeof x.cantidadMedicos === 'number'; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Consultar una especialidad inexistente (404 Not Found)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/especialidades/999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "especialidades",
+            "999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es false y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"código de error NOT_FOUND\", function () { const b = pm.response.json(); pm.expect(b.error).to.eql('NOT_FOUND'); });",
+              "pm.test(\"no incluye data\", function () { const b = pm.response.json(); pm.expect(b).to.not.have.property('data'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Consultar todos los médicos (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/medicos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "medicos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data es una lista con al menos 10 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.data.length).to.be.at.least(10); });",
+              "pm.test(\"cada médico incluye especialidadDetalle\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.especialidadDetalle !== null; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Filtrar médicos por especialidad (cardiologia)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/medicos?especialidad=cardiologia",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "medicos"
+          ],
+          "query": [
+            {
+              "key": "especialidad",
+              "value": "cardiologia"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"devuelve exactamente 2 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').with.lengthOf(2); });",
+              "pm.test(\"todos son de cardiología\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.especialidadSlug === 'cardiologia'; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Buscar médicos por nombre (andres)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/medicos?nombre=andres",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "medicos"
+          ],
+          "query": [
+            {
+              "key": "nombre",
+              "value": "andres"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data es una lista con al menos 2 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.data.length).to.be.at.least(2); });",
+              "pm.test(\"todos los nombres contienen Andrés\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.nombre.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().includes('andres'); })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Consultar detalle de un médico (ID 1)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/medicos/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "medicos",
+            "1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data.id es 1\", function () { const b = pm.response.json(); pm.expect(b.data.id).to.eql(1); });",
+              "pm.test(\"incluye especialidadDetalle y horarios\", function () { const b = pm.response.json(); pm.expect(b.data.especialidadDetalle).to.be.an('object'); pm.expect(b.data.horarios).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Consultar todas las citas (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citas"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data es una lista con al menos 15 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.data.length).to.be.at.least(15); });",
+              "pm.test(\"cada cita tiene medicoNombre y especialidadNombre\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return Boolean(x.medicoNombre && x.especialidadNombre); })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Filtrar citas por estado (pendiente)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citas?estado=pendiente",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citas"
+          ],
+          "query": [
+            {
+              "key": "estado",
+              "value": "pendiente"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data es una lista no vacía\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').that.is.not.empty; });",
+              "pm.test(\"todas están pendientes\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.estado === 'pendiente'; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Filtrar citas por fecha (2026-11-20)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citas?fecha=2026-11-20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citas"
+          ],
+          "query": [
+            {
+              "key": "fecha",
+              "value": "2026-11-20"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data es una lista no vacía\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').that.is.not.empty; });",
+              "pm.test(\"todas son del 2026-11-20\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.fecha === '2026-11-20'; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Consultar disponibilidad por médico y fecha",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/disponibilidad?medicoId=2&fecha=2026-11-20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "disponibilidad"
+          ],
+          "query": [
+            {
+              "key": "medicoId",
+              "value": "2"
+            },
+            {
+              "key": "fecha",
+              "value": "2026-11-20"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"devuelve exactamente 3 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').with.lengthOf(3); });",
+              "pm.test(\"médico 2, fecha pedida y disponibles\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.medicoId === 2 && x.fecha === '2026-11-20' && x.disponible === true; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Consultar consultas médicas (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/consultas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "consultas"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data es una lista con al menos 10 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.data.length).to.be.at.least(10); });",
+              "pm.test(\"cada consulta tiene medicoNombre\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return Boolean(x.medicoNombre); })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Consultar un registro de consulta inexistente (404 Not Found)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/consultas/999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "consultas",
+            "999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es false y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"código de error NOT_FOUND\", function () { const b = pm.response.json(); pm.expect(b.error).to.eql('NOT_FOUND'); });",
+              "pm.test(\"no incluye data\", function () { const b = pm.response.json(); pm.expect(b).to.not.have.property('data'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Comprobar endpoint de salud (/api/health)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data.estado es ONLINE\", function () { const b = pm.response.json(); pm.expect(b.data.estado).to.eql(\"ONLINE\"); });",
+              "pm.test(\"data.servicio es MediTurnos API REST\", function () { const b = pm.response.json(); pm.expect(b.data.servicio).to.eql(\"MediTurnos API REST\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Filtrar médicos por disponibilidad (disponible=true)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/medicos?disponible=true",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "medicos"
+          ],
+          "query": [
+            {
+              "key": "disponible",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data es una lista no vacía\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').that.is.not.empty; });",
+              "pm.test(\"todos están disponibles\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.disponible === true; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Filtrar citas por profesional (medicoId=3)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citas?medicoId=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citas"
+          ],
+          "query": [
+            {
+              "key": "medicoId",
+              "value": "3"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"devuelve exactamente 2 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').with.lengthOf(2); });",
+              "pm.test(\"todas son del médico 3\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.medicoId === 3; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Consultar detalle de una cita (ID 1)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citas/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citas",
+            "1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data.id es 1\", function () { const b = pm.response.json(); pm.expect(b.data.id).to.eql(1); });",
+              "pm.test(\"data.codigo es CIT-2026-001\", function () { const b = pm.response.json(); pm.expect(b.data.codigo).to.eql(\"CIT-2026-001\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Filtrar consultas por paciente demo (pacienteId=101)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/consultas?pacienteId=101",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "consultas"
+          ],
+          "query": [
+            {
+              "key": "pacienteId",
+              "value": "101"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"devuelve exactamente 2 elementos\", function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').with.lengthOf(2); });",
+              "pm.test(\"todas son del paciente 101\", function () { const b = pm.response.json(); pm.expect(b.data.every(function (x) { return x.pacienteId === 101; })).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Consultar detalle de una consulta médica (ID 1)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/consultas/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "consultas",
+            "1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es true y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"data.id es 1\", function () { const b = pm.response.json(); pm.expect(b.data.id).to.eql(1); });",
+              "pm.test(\"data.codigo es CON-2026-101\", function () { const b = pm.response.json(); pm.expect(b.data.codigo).to.eql(\"CON-2026-101\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19. Validación de parámetro inválido (400 Bad Request)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/citas?fecha=20-11-2026",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "citas"
+          ],
+          "query": [
+            {
+              "key": "fecha",
+              "value": "20-11-2026"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"estado HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"respuesta en formato JSON\", function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test(\"success es false y trae mensaje\", function () { const b = pm.response.json(); pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"código de error BAD_REQUEST\", function () { const b = pm.response.json(); pm.expect(b.error).to.eql('BAD_REQUEST'); });",
+              "pm.test(\"el mensaje indica el formato esperado\", function () { const b = pm.response.json(); pm.expect(b.message).to.include('YYYY-MM-DD'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
